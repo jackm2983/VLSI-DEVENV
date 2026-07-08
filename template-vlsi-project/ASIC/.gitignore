@@ -1,0 +1,26 @@
+# Runs
+runs/*
+!run/.gitkeep
+
+
+# Synthesis outputs
+synth/*
+!synth/.gitkeep
+
+# Simulation outputs
+sim/*
+!sim/*/
+!sim/**/*.sv
+verilator_lib
+
+# Build artifacts
+*.o
+*.out
+*.exe
+
+# Temporary files
+*~
+*.swp
+*.swo
+.DS_Store
+*.log

@@ -1,0 +1,12 @@
+vivado_out/
+build_output/
+obj_dir/
+a.out
+vivado*.log
+vivado*.jou
+.Xil/
+
+# enforce tracking parameters for custom ip configurations
+!ip/
+!ip/*.tcl
+!ip/*.xci

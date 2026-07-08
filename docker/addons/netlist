@@ -1,0 +1,7 @@
+when you do: netlist file.sch 
+    for a given .sch xschem file, it should generate the netlist and save that netlist to the directory the file is currently in.
+when you do: netlist file.mag
+    for a given .mag file it should run these commands in the magic terminal:
+        save
+        ext2spice lvs
+        ext2spice 
