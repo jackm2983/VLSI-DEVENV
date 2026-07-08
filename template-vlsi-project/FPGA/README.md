@@ -10,16 +10,19 @@ This folder contains the FPGA-side starter project for RTL, simulation, IP, and 
 ## Typical workflow
 
 ```bash
-make update         # Pull the latest changes for the whole project repository.
+git pull
 make sim            # Run simulation checks with Verilator when available.
 make vivado-gui     # Open the Vivado project GUI.
 make vivado-bitgen  # Build the bitstream.
-make push msg="..." # Push the entire project repository, not just this FPGA directory.
+make prep           # Prepare for push: clean and export Vivado project.
+git add .
+git commit -m "your message"
+git push
 ```
 
 ## Notes
 
 - The FPGA flow expects files in rtl/, sim/, ip/, and scripts/.
-- The push target stages and pushes the entire repository root detected by git so your ASIC, FPGA, and MagicAndSpice changes stay together.
+- Use `make prep` to clean and export the Vivado project before committing and pushing.
 - If Vivado is not installed, the simulation targets are still usable, but the Vivado-specific targets will fail clearly until the toolchain is available.
 

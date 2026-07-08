@@ -9,7 +9,7 @@ ifeq ($(wildcard $(vivado_path)),)
   $(warning Vivado was not found at $(vivado_path); FPGA targets will be skipped until it is installed)
 endif
 
-.phony: lint sim isim update push vivado-gui vivado-bitgen vivado-clean
+.phony: lint sim isim prep vivado-gui vivado-bitgen vivado-clean
 
 # legacy simulator targets
 lint:
@@ -32,22 +32,12 @@ isim:
 	fi
 
 # workspace environment targets
-update: vivado-clean
-	git -C "$(REPO_ROOT)" pull origin $(repo_branch)
-
-push:
-	@if [ -z "$(msg)" ]; then \
-		echo "error: provide a commit message. example: make push msg=\"your message\""; \
-		exit 1; \
-	fi
+prep: vivado-clean
 	@if [ -x "$(vivado_path)" ]; then \
 		$(vivado_path) -mode batch -source $(tcl_export) || echo "no active project to export"; \
 	else \
-		echo "Vivado not found at $(vivado_path); continuing with git workflow"; \
+		echo "Vivado not found at $(vivado_path); continuing"; \
 	fi
-	git -C "$(REPO_ROOT)" add .
-	git -C "$(REPO_ROOT)" commit -m "$(msg)"
-	git -C "$(REPO_ROOT)" push origin $(repo_branch)
 
 # vivado execution targets
 vivado-gui:
