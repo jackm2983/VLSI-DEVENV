@@ -1,7 +1,13 @@
 # scripts/vivado_build.tcl
-set project_name "fpga_project"
-set project_dir "./vivado_out"
-set output_dir "./build_output"
+set current_dir [file normalize [file dirname [info script]]]
+set fpga_root [file normalize [file join $current_dir ..]]
+set project_root [file normalize [file join $current_dir .. ..]]
+set project_name [file tail $project_root]
+set project_dir [file join $fpga_root vivado_out]
+set output_dir [file join $fpga_root build_output]
+
+file mkdir $project_dir
+file mkdir $output_dir
 
 create_project -force $project_name $project_dir -part xc7a35tcpg236-1
 
@@ -12,7 +18,7 @@ foreach script $bd_scripts {
     set bd_file [get_files *.bd]
     generate_target all $bd_file
     make_wrapper -files $bd_file -top
-    add_files -norecurse [glob $project_dir/$project_name.srcs/sources_1/bd/*/hdl/*_wrapper.v]
+    add_files -norecurse [glob -nocomplain $project_dir/$project_name.srcs/sources_1/bd/*/hdl/*_wrapper.v]
 }
 
 # 2. import standalone ip configurations
@@ -44,5 +50,8 @@ if {[lindex $argv 0] == "gui"} {
     launch_runs impl_1 -to_step write_bitstream -jobs 4
     wait_on_run impl_1
     file mkdir $output_dir
-    file copy -force $project_dir/$project_name.runs/impl_1/top.bit $output_dir/top.bit
+    set bitstream [file join $project_dir $project_name.runs impl_1 top.bit]
+    if {[file exists $bitstream]} {
+        file copy -force $bitstream [file join $output_dir top.bit]
+    }
 }
