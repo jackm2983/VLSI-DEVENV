@@ -19,10 +19,10 @@ This folder holds the schematic, layout, and LVS starter files used for the Magi
 ## Helpful Magic commands
 
 ```bash
-get_cells "name of design"
-box xcoord ycoord
-paint li / paint mcon / paint metal1 / paint poly / paint ndiff
-select a region and press x to view the hierarchy
+get_cells name_of_design
+box x_coord y_coord
+paint li
+# select a region and press x to view the hierarchy
 ```
 
 ## Example commands
