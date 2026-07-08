@@ -174,11 +174,12 @@ cocotests:
 SYNTH_SRC = scripts/synth.ys
 .PHONY: synth
 synth:
+	@mkdir -p logs synth
 	@printf "$(GREEN)========== Running Synthesis ===========$(RESET)\n"
 	@yosys -s $(SYNTH_SRC) > logs/synth.log 2>&1 && \
 	  echo "$(GREEN)Synthesis PASSED.$(RESET)" || \
 	  ( echo "$(RED)Synthesis FAILED! See logs/synth.log for details.$(RESET)" && \
-	    tail -n 20 synth.log && \
+	    tail -n 20 logs/synth.log && \
 	    exit 1 )
 
 .PHONY: sta

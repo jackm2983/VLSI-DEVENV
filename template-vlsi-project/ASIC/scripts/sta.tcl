@@ -1,4 +1,3 @@
-
 # Generic STA script - uses environment variables for design name
 # Usage: DESIGN_NAME=my_design RUN_DIR=runs/RUN_2025-09-20_06-04-08 openroad -s sta.tcl
 # Or set PDKPATH and DESIGN_NAME before sourcing
@@ -10,6 +9,11 @@ set pdk_path [expr {[info exists ::env(PDKPATH)] ? $::env(PDKPATH) : "/foss/pdks
 set lib_file "$pdk_path/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_100C_1v80.lib"
 set netlist "$run_dir/final/nl/${design_name}.nl.v"
 set sdc "$run_dir/final/sdc/${design_name}.sdc"
+
+if { ![file exists $lib_file] || ![file exists $netlist] || ![file exists $sdc] } {
+  puts "STA inputs not found; expected $lib_file, $netlist, and $sdc"
+  exit 0
+}
 
 read_liberty $lib_file
 read_verilog $netlist

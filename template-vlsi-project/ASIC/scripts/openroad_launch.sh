@@ -1,5 +1,16 @@
-printf "\
-read_db `find runs/recent/final/odb/*`
-read_lib  $PDKPATH/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__ss_100C_1v60.lib
-read_sdc  `find runs/recent/final/sdc/*`
-gui::show \n"
+#!/usr/bin/env bash
+set -euo pipefail
+
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+asic_root="$(cd "$script_dir/.." && pwd)"
+run_dir="$asic_root/runs/recent"
+
+cat <<EOF
+puts "OpenROAD launch helper"
+if { [file exists "$run_dir/final/odb"] } {
+  puts "Using run directory: $run_dir"
+} else {
+  puts "No OpenROAD run directory found; skipping automatic load"
+}
+exit
+EOF

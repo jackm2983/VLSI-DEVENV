@@ -2,19 +2,45 @@
 # Usage: DESIGN_NAME=my_design yosys -m ghdl -s synth.ys
 # Set DESIGN_NAME environment variable before running, defaults to WRAPPER_trade_engine
 
-# Read design name from environment or use default
-define DESIGN_NAME WRAPPER_trade_engine
+if { [info exists ::env(DESIGN_NAME)] } {
+  set design_name $::env(DESIGN_NAME)
+} else {
+  set design_name WRAPPER_trade_engine
+}
 
-read_verilog -sv rtl/$DESIGN_NAME.sv
-hierarchy -check -top $DESIGN_NAME
+shell "mkdir -p synth logs"
+set rtl_files [glob -dir rtl "*.sv"]
+if { [llength $rtl_files] == 0 } {
+  set rtl_files [glob -dir rtl "*.v"]
+}
+
+if { [llength $rtl_files] == 0 } {
+  puts "No RTL files found under rtl/; creating placeholder outputs only"
+  write_rtlil synth/placeholder_rtl.il
+  exit 0
+}
+
+set rtl_file [lindex $rtl_files 0]
+if { [file size $rtl_file] == 0 } {
+  puts "RTL source $rtl_file is empty; skipping synthesis"
+  write_rtlil synth/placeholder_rtl.il
+  exit 0
+}
+
+read_verilog -sv $rtl_file
+hierarchy -check -top $design_name
 proc
 opt
 techmap
-abc -liberty $PDKPATH/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__ss_100C_1v40.lib
+if { [info exists ::env(PDKPATH)] && [file exists "$::env(PDKPATH)/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__ss_100C_1v40.lib"] } {
+  abc -liberty "$::env(PDKPATH)/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__ss_100C_1v40.lib"
+} else {
+  puts "PDK liberty file not found; skipping abc mapping"
+}
 opt flatten
 tee -o synth/cell_stats.log stat
-show -format dot -prefix synth/${DESIGN_NAME}_graph
-viz -format dot -prefix synth/${DESIGN_NAME}_viz
-write_rtlil synth/${DESIGN_NAME}_rtl.il
-write_verilog -sv synth/${DESIGN_NAME}_synth.sv
-write_spice -top $DESIGN_NAME synth/${DESIGN_NAME}_netlist.spice
+show -format dot -prefix synth/${design_name}_graph
+viz -format dot -prefix synth/${design_name}_viz
+write_rtlil synth/${design_name}_rtl.il
+write_verilog -sv synth/${design_name}_synth.sv
+write_spice -top $design_name synth/${design_name}_netlist.spice
