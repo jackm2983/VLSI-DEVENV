@@ -12,12 +12,14 @@ This folder contains the ASIC-side starter project for RTL, simulation, synthesi
 
 ## Typical workflow
 
-- make lint          Run Verilator linting over the RTL tree.
-- make sim           Run all available simulation testbenches.
-- make sim/test      Run a specific simulation directory such as sim/test.
-- make openlane      Run full Openlane synthesis.
-- make showchip      Open the klayout of the synthesized design.
-- make find_wns      Run the timing helper script for WNS analysis.
+```bash
+make lint          # Run Verilator linting over the RTL tree.
+make sim           # Run all available simulation testbenches.
+make sim/test      # Run a specific simulation directory such as sim/test.
+make openlane      # Run full Openlane synthesis.
+make showchip      # Open the klayout of the synthesized design.
+make find_wns      # Run the timing helper script for WNS analysis.
+```
 
 ## Notes
 
