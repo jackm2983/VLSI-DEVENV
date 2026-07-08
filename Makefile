@@ -3,6 +3,7 @@ SHELL := /bin/bash
 TEMPLATE_DIR := template-vlsi-project
 PROJECT ?= $(project_name)
 REPO_ROOT := $(CURDIR)
+REPLACE_SCRIPT := $(REPO_ROOT)/scripts/replace_project_references.py
 
 .PHONY: help newproj rename
 
@@ -31,6 +32,8 @@ newproj:
 	@echo "Creating project '$(PROJECT)' from $(TEMPLATE_DIR)"
 	@mkdir -p "$(PROJECT)"
 	@cp -R "$(TEMPLATE_DIR)/." "$(PROJECT)/"
+	@python3 "$(REPLACE_SCRIPT)" --root "$(PROJECT)" --old-name "template-vlsi-project" --new-name "$(PROJECT)"
+	@python3 "$(REPLACE_SCRIPT)" --root "$(PROJECT)" --old-name "fpga_project" --new-name "$(PROJECT)"
 	@echo "Created $(PROJECT) at $(REPO_ROOT)/$(PROJECT)"
 	@echo "Next: customize the files under $(PROJECT)/ as needed."
 
@@ -48,4 +51,7 @@ rename:
 		exit 1; \
 	fi
 	@mv "$(SRC)" "$(DST)"
+	@python3 "$(REPLACE_SCRIPT)" --root "$(DST)" --old-name "$(SRC)" --new-name "$(DST)"
+	@python3 "$(REPLACE_SCRIPT)" --root "$(DST)" --old-name "template-vlsi-project" --new-name "$(DST)"
+	@python3 "$(REPLACE_SCRIPT)" --root "$(DST)" --old-name "fpga_project" --new-name "$(DST)"
 	@echo "Renamed project '$(SRC)' to '$(DST)'"

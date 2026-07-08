@@ -22,11 +22,14 @@ cd docker
 ./run.sh
 ```
 
-The container mounts the repository root into /home/ubuntu/workspace, so the template project is available at /home/ubuntu/workspace/template-vlsi-project.
+This opens an interactive shell inside the container. The repository root is mounted into /home/ubuntu/workspace, so the template project is available at /home/ubuntu/workspace/template-vlsi-project.
 
-If you want to start a new project, use the top-level Makefile to copy the template into a new directory:
+From inside that shell, you can create or rename a project with the top-level Makefile:
 
 ```bash
-cd ..
+cd /home/ubuntu/workspace
 make newproj PROJECT=myproject
+make rename SRC=myproject DST=myproject_v2
 ```
+
+Those commands run inside the container so the project scaffolding is created or renamed in the mounted workspace.
