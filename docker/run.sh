@@ -1,31 +1,20 @@
 #!/bin/bash
-# run.sh
+set -euo pipefail
 
-# allow local connections to x11 display (run on host if using linux)
-if [[ "$OSTYPE" == "linux-gnu"* ]]; then
-    xhost +local:root > /dev/null 2>&1
-fi
-
-docker run -it \
-  -e DISPLAY=$DISPLAY \
-  -v /tmp/.X11-unix:/tmp/.X11-unix:ro \
-  -v $(pwd)/workspace:/home/ubuntu/workspace \
-  your-docker-image-name
-
-  #!/bin/bash
-SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
-xhost +local:docker > /dev/null 2>&1
+if [[ "$OSTYPE" == "linux-gnu"* ]]; then
+  xhost +local:docker > /dev/null 2>&1 || true
+fi
 
 docker run -it --rm \
-  -e DISPLAY=$DISPLAY \
+  -e DISPLAY="${DISPLAY:-}" \
   -e HOME=/home/ubuntu \
   -v /tmp/.X11-unix:/tmp/.X11-unix \
-  -v "$REPO_ROOT/ADC/4bit_C2C/MagicAndSpice":/home/ubuntu/workspace/MagicAndSpice \
-  -v "$REPO_ROOT/ASIC":/home/ubuntu/workspace/ASIC \
-  --hostname senior-project \
+  -v "$REPO_ROOT":/home/ubuntu/workspace \
+  --hostname vlsi-dev \
   -w /home/ubuntu/workspace \
   --entrypoint /bin/bash \
   vlsi-toolchain \
-  -c 'chmod 666 /home/ubuntu/workspace/MagicAndSpice/*.mag && exec bash'
+  -c 'chmod 666 /home/ubuntu/workspace/template-vlsi-project/MagicAndSpice/*.mag 2>/dev/null || true; exec bash'

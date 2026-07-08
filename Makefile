@@ -1,5 +1,51 @@
-''' a top level makefile is required with command "make newproj project_name" to make a new project and set file paths. it will'''
-''' recursively copy the template project and change all the file paths of the files to match the new project name. a "make rename project_name new_name" command would be '''
-''' needed too to again, recursively change all file paths of the project to match the new name'''
+SHELL := /bin/bash
 
-''' a new project from someone else should be able to be cloned into this directory without issue and without a makefile'''
+TEMPLATE_DIR := template-vlsi-project
+PROJECT ?= $(project_name)
+REPO_ROOT := $(CURDIR)
+
+.PHONY: help newproj rename
+
+help:
+	@echo "VLSI Dev Environment"
+	@echo ""
+	@echo "Targets:"
+	@echo "  make newproj PROJECT=myproj      Create a new project from $(TEMPLATE_DIR)"
+	@echo "  make rename SRC=oldname DST=newname"
+	@echo "  make help                       Show this help"
+
+newproj:
+	@if [ -z "$(PROJECT)" ]; then \
+		echo "Usage: make newproj PROJECT=myproject"; \
+		echo "Example: make newproj PROJECT=adc_top"; \
+		exit 1; \
+	fi
+	@if [ -e "$(PROJECT)" ]; then \
+		echo "Error: $(PROJECT) already exists"; \
+		exit 1; \
+	fi
+	@if [ ! -d "$(TEMPLATE_DIR)" ]; then \
+		echo "Error: template directory $(TEMPLATE_DIR) not found"; \
+		exit 1; \
+	fi
+	@echo "Creating project '$(PROJECT)' from $(TEMPLATE_DIR)"
+	@mkdir -p "$(PROJECT)"
+	@cp -R "$(TEMPLATE_DIR)/." "$(PROJECT)/"
+	@echo "Created $(PROJECT) at $(REPO_ROOT)/$(PROJECT)"
+	@echo "Next: customize the files under $(PROJECT)/ as needed."
+
+rename:
+	@if [ -z "$(SRC)" ] || [ -z "$(DST)" ]; then \
+		echo "Usage: make rename SRC=oldname DST=newname"; \
+		exit 1; \
+	fi
+	@if [ ! -e "$(SRC)" ]; then \
+		echo "Error: source project '$(SRC)' does not exist"; \
+		exit 1; \
+	fi
+	@if [ -e "$(DST)" ]; then \
+		echo "Error: destination project '$(DST)' already exists"; \
+		exit 1; \
+	fi
+	@mv "$(SRC)" "$(DST)"
+	@echo "Renamed project '$(SRC)' to '$(DST)'"

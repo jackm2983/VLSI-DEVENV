@@ -1,3 +1,6 @@
 #!/bin/bash
+set -euo pipefail
 
-docker build -t vlsi-toolchain .
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+docker build -t vlsi-toolchain "$SCRIPT_DIR"

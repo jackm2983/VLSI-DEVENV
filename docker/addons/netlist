@@ -1,7 +1,95 @@
-when you do: netlist file.sch 
-    for a given .sch xschem file, it should generate the netlist and save that netlist to the directory the file is currently in.
-when you do: netlist file.mag
-    for a given .mag file it should run these commands in the magic terminal:
-        save
-        ext2spice lvs
-        ext2spice 
+#!/usr/bin/env python3
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+
+def fail(message: str) -> None:
+    print(message, file=sys.stderr)
+    sys.exit(1)
+
+
+def run(cmd: list[str]) -> None:
+    subprocess.run(cmd, check=True)
+
+
+def netlist_xschem(path: Path) -> None:
+    if shutil.which("xschem") is None:
+        fail("xschem not found in PATH")
+
+    out_dir = path.parent
+    out_name = path.stem
+    out_path = out_dir / f"{out_name}.spice"
+
+    cmd = [
+        "xschem",
+        "-n",
+        "-o",
+        str(out_path),
+        str(path),
+    ]
+    run(cmd)
+    print(f"Wrote Xschem netlist to {out_path}")
+
+
+def netlist_magic(path: Path) -> None:
+    if shutil.which("magic") is None:
+        fail("magic not found in PATH")
+
+    out_dir = path.parent
+    stem = path.stem
+    spice_path = out_dir / f"{stem}.spice"
+
+    script = f"""
+    load {path}
+    save
+    ext2spice lvs
+    ext2spice
+    quit -noprompt
+    """
+
+    magic_script = out_dir / f".{stem}.magic.cmd"
+    magic_script.write_text(script, encoding="utf-8")
+
+    try:
+        run([
+            "magic",
+            "-d",
+            "XR",
+            "-noconsole",
+            "-rcfile",
+            "/foss/pdks/sky130A/libs.tech/magic/sky130A.magicrc",
+            str(magic_script),
+        ])
+    finally:
+        if magic_script.exists():
+            magic_script.unlink()
+
+    if spice_path.exists():
+        print(f"Wrote Magic netlist to {spice_path}")
+    else:
+        print(f"Magic export completed; expected output at {spice_path}")
+
+
+def main() -> None:
+    if len(sys.argv) != 2:
+        print("usage: netlist <file.sch|file.mag>", file=sys.stderr)
+        sys.exit(1)
+
+    target = Path(sys.argv[1]).expanduser().resolve()
+    if not target.exists():
+        fail(f"file not found: {target}")
+
+    suffix = target.suffix.lower()
+    if suffix == ".sch":
+        netlist_xschem(target)
+    elif suffix == ".mag":
+        netlist_magic(target)
+    else:
+        fail("unsupported file type; use .sch or .mag")
+
+
+if __name__ == "__main__":
+    main()

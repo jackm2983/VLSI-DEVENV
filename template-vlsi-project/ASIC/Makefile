@@ -7,8 +7,8 @@ RTL_DIRS	 := $(sort $(dir $(RTL_SRCS)))
 LINT_INCLUDES := $(foreach dir, $(INCLUDE_DIRS) $(RTL_DIRS), -I$(realpath $(dir))) -I$(PDKPATH) 
 
 SIM_DIR = ./sim
-SIM_SUBDIRS = $(shell cd $(SIM_DIR) && ls -d */ | grep -v "__pycache__" )
-SIMS = $(SIM_SUBDIRS:/=)
+SIM_TESTS := $(sort $(patsubst $(SIM_DIR)/%/,%,$(dir $(wildcard $(SIM_DIR)/*/*.sv))))
+SIMS := $(SIM_TESTS)
 
 # Main Linter and Simulatior is Verilator
 LINTER := verilator

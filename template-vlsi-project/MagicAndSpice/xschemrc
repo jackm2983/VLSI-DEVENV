@@ -1,7 +1,7 @@
-set XSCHEM_LIBRARY_PATH /usr/local/share/pdk/skyEE431_FinalProj130A/libs.tech/xschem/
+set XSCHEM_LIBRARY_PATH /usr/local/share/pdk/sky130A/libs.tech/xschem/
 set SKYWATER_MODELS /usr/local/share/pdk/sky130A/libs.tech/ngspice
 set SKYWATER_STDCELLS /usr/local/share/pdk/sky130A/libs.ref/sky130_fd_sc_hd/spice
-set USER_CONF_DIR /home/ee431/.xschem
+set USER_CONF_DIR /home/ubuntu/.xschem
 set PDK_ROOT /usr/local/share/pdk
 
 #### xschemrc system configuration file
@@ -39,7 +39,7 @@ append XSCHEM_LIBRARY_PATH :${XSCHEM_SHAREDIR}/xschem_library
 #### include skywater libraries. Here i use [pwd]. This works if i start xschem from here.
 append XSCHEM_LIBRARY_PATH :[file dirname [info script]]
 #### add ~/.xschem/xschem_library (USER_CONF_DIR is normally ~/.xschem)
-append XSCHEM_LIBRARY_PATH :$USER_CONF_DIR/xschem_library 
+append XSCHEM_LIBRARY_PATH :$USER_CONF_DIR/xschem_library
 
 ###########################################################################
 #### SET CUSTOM COLORS FOR XSCHEM LIBRARIES MATCHING CERTAIN PATTERNS
@@ -515,4 +515,4 @@ if { [info exists ::env(XSCHEM_USER_LIBRARY_PATH) ] } {
 
 source /usr/local/share/pdk/sky130A/libs.tech/xschem/xschemrc
 
-append XSCHEM_LIBRARY_PATH : ~/template-vlsi-project/MagicAndSpice
+append XSCHEM_LIBRARY_PATH : [file dirname [info script]]
