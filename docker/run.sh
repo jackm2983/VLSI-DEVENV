@@ -23,7 +23,7 @@ COMMON_DOCKER_ARGS=(
 )
 
 VIVADO_HOST_PATH="${VIVADO_HOST_PATH:-}"
-VIVADO_CONTAINER_PATH="${VIVADO_CONTAINER_PATH:-/tools/xilinx/vivado/2025.2}"
+VIVADO_CONTAINER_PATH="${VIVADO_CONTAINER_PATH:-/tools/xilinx/vivado/2024.2}"
 
 if [[ -z "$VIVADO_HOST_PATH" ]]; then
   for candidate in \
