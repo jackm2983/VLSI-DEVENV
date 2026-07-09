@@ -22,6 +22,10 @@ This folder holds the schematic, layout, and LVS starter files used for the Magi
 get_cells name_of_design
 box x_coord y_coord
 paint li
+undo
+erase
+save
+ext2spice
 # select a region and press x to view the hierarchy
 ```
 
