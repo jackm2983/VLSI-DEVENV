@@ -27,11 +27,11 @@ VIVADO_CONTAINER_PATH="${VIVADO_CONTAINER_PATH:-/tools/xilinx/vivado/2024.2}"
 
 if [[ -z "$VIVADO_HOST_PATH" ]]; then
   for candidate in \
-    "/mnt/c/Xilinx/Vivado/2025.2" \
     "/mnt/c/Xilinx/Vivado/2024.2" \
+    "/mnt/c/Xilinx/Vivado/2025.2" \
     "/mnt/c/Xilinx/Vivado/2023.2" \
     "/mnt/c/Xilinx/Vivado/2022.2" \
-    "/tools/xilinx/vivado/2025.2"; do
+    "/tools/xilinx/vivado/2024.2"; do
     if [[ -d "$candidate" ]]; then
       VIVADO_HOST_PATH="$candidate"
       break
