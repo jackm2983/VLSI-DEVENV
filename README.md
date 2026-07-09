@@ -6,6 +6,7 @@ This repository combines a reusable Docker-based VLSI toolchain with a starter p
 
 - docker/ contains the container image definition and scripts used to build and launch the development environment.
 - template-vlsi-project/ is a reusable project template that can be copied, renamed, or customized for your own work.
+- When you create a project from the template, you can remove an ASIC, FPGA, or MagicAndSpice folder from that copied project if you do not need it.
 
 ## Prerequisites
 
