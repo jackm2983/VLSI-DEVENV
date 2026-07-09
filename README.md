@@ -16,16 +16,22 @@ This repository combines a reusable Docker-based VLSI toolchain with a starter p
 
 ## Setup
 
-1. Install WSL and Ubuntu, then clone this repository into your WSL filesystem.
+1. Install WSL and Ubuntu. Configure Git and SSH in WSL, and then clone this repository into WSL.
+
 2. Install the base packages needed for Git, build tools, and the container workflow:
 
 ```bash
 sudo apt update && sudo apt full-upgrade -y && sudo apt install -y build-essential git curl wget unzip zip tar gdb htop net-tools man-db lsb-release software-properties-common python3 python3-pip python3-venv cmake valgrind openssh-client nodejs npm default-jdk golang tmux neofetch tree nano vim lsof
 ```
 
-3. Before launching the container, make sure Git and SSH are configured in WSL so the container can use your WSL-side Git setup. This helps the project-level and FPGA Makefile Git actions work inside the container.
+3. Add a convenience alias in WSL for launching the container:
 
-4. Build and launch the container from the repository root or from the docker/ directory:
+```bash
+echo 'alias runvlsi="cd ~/VLSI-DEVENV/docker && ./run.sh"' >> ~/.bashrc
+source ~/.bashrc
+```
+
+5. Build and launch the container from the repository root or from the docker/ directory:
 
 ```bash
 cd ~/VLSI-DEVENV/docker
@@ -33,23 +39,23 @@ cd ~/VLSI-DEVENV/docker
 ./run.sh
 ```
 
-5. Inside the container, work from /home/ubuntu/workspace. The template project is available there as /home/ubuntu/workspace/template-vlsi-project.
+6. Inside the container, work from /home/ubuntu/workspace. The template project is available there as /home/ubuntu/workspace/template-vlsi-project.
 
-6. If you want to create a new project from the template, use the top-level Makefile:
+7. If you want to create a new project from the template, use the top-level Makefile:
 
 ```bash
 cd /home/ubuntu/workspace
 make newproj PROJECT=myproject
 ```
 
-7. To rename an existing project directory, use:
+8. To rename an existing project directory, use:
 
 ```bash
 cd /home/ubuntu/workspace
 make rename SRC=myproject DST=myproject_v2
 ```
 
-8. Initialize Git version control for your new project:
+9. Initialize Git version control for your new project:
 
 ```bash
 cd /home/ubuntu/workspace/myproject
