@@ -22,10 +22,10 @@ cd docker
 ./run.sh
 ```
 
-If Vivado is installed in WSL, the container launcher will automatically detect a common WSL install path and mount it into the container at /tools/xilinx/vivado/2025.2 for the FPGA flow. If your install is not in a standard location, you can still override it explicitly before launching:
+If Vivado is installed in WSL, the container launcher will automatically detect a common WSL install path and mount it into the container at /tools/xilinx/vivado/2024.2 for the FPGA flow. If your install is not in a standard location, you can still override it explicitly before launching:
 
 ```bash
-export VIVADO_HOST_PATH=/mnt/c/Xilinx/Vivado/2025.2
+export VIVADO_HOST_PATH=/mnt/c/Xilinx/Vivado/2024.2
 ./run.sh
 ```
 

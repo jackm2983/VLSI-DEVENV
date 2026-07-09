@@ -11,6 +11,7 @@ This repository combines a reusable Docker-based VLSI toolchain with a starter p
 
 - WSL 2 with Ubuntu
 - Docker Desktop with WSL integration enabled
+- Vivado 2024.2 installed in WSL (optional)
 
 ## Setup
 

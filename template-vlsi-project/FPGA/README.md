@@ -4,7 +4,7 @@ This folder contains the FPGA-side starter project for RTL, simulation, IP, and 
 
 ## Prerequisites
 
-- Install Vivado 2025.2 into WSL and make sure the binary is available on your PATH or update the vivado_path variable in the Makefile.
+- Install Vivado 2024.2 into WSL and make sure the binary is available on your PATH or update the vivado_path variable in the Makefile.
 - The simulation targets can still be used without Vivado for RTL-only checks.
 
 ## Typical workflow
