@@ -23,12 +23,10 @@ COMMON_DOCKER_ARGS=(
 )
 
 VIVADO_HOST_PATH="${VIVADO_HOST_PATH:-}"
-VIVADO_CONTAINER_PATH="${VIVADO_CONTAINER_PATH:-/tools/xilinx/vivado/2024.2}"
+VIVADO_CONTAINER_PATH="/tools/xilinx/vivado/2024.2"
 
 if [[ -z "$VIVADO_HOST_PATH" ]]; then
-  for candidate in \
-    "/mnt/c/Xilinx/Vivado/2024.2" \
-    "/tools/xilinx/vivado/2024.2"; do
+  for candidate in "/mnt/c/Xilinx/Vivado/2024.2" "/tools/xilinx/vivado/2024.2"; do
     if [[ -d "$candidate" ]]; then
       VIVADO_HOST_PATH="$candidate"
       break
@@ -36,11 +34,19 @@ if [[ -z "$VIVADO_HOST_PATH" ]]; then
   done
 fi
 
-if [[ -n "$VIVADO_HOST_PATH" ]] && [[ -d "$VIVADO_HOST_PATH" ]]; then
+if [[ -n "$VIVADO_HOST_PATH" ]]; then
+  if [[ ! -d "$VIVADO_HOST_PATH" ]]; then
+    echo "Error: Vivado host path '$VIVADO_HOST_PATH' was not found. Use either no Vivado installation or a Vivado 2024.2 install." >&2
+    exit 1
+  fi
+  if [[ "$VIVADO_HOST_PATH" != *"2024.2"* ]]; then
+    echo "Error: only Vivado 2024.2 is supported; '$VIVADO_HOST_PATH' is not allowed." >&2
+    exit 1
+  fi
   COMMON_DOCKER_ARGS+=( -v "$VIVADO_HOST_PATH:$VIVADO_CONTAINER_PATH" )
   COMMON_DOCKER_ARGS+=( -e VIVADO_PATH="$VIVADO_CONTAINER_PATH/bin/vivado" )
 else
-  echo "Vivado host path '$VIVADO_HOST_PATH' was not found; continuing without a Vivado mount." >&2
+  echo "No Vivado path provided; continuing without a Vivado mount." >&2
 fi
 
 if [[ $# -gt 0 ]]; then
