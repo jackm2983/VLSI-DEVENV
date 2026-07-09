@@ -22,6 +22,30 @@ COMMON_DOCKER_ARGS=(
   --entrypoint /bin/bash
 )
 
+VIVADO_HOST_PATH="${VIVADO_HOST_PATH:-}"
+VIVADO_CONTAINER_PATH="${VIVADO_CONTAINER_PATH:-/tools/xilinx/vivado/2025.2}"
+
+if [[ -z "$VIVADO_HOST_PATH" ]]; then
+  for candidate in \
+    "/mnt/c/Xilinx/Vivado/2025.2" \
+    "/mnt/c/Xilinx/Vivado/2024.2" \
+    "/mnt/c/Xilinx/Vivado/2023.2" \
+    "/mnt/c/Xilinx/Vivado/2022.2" \
+    "/tools/xilinx/vivado/2025.2"; do
+    if [[ -d "$candidate" ]]; then
+      VIVADO_HOST_PATH="$candidate"
+      break
+    fi
+  done
+fi
+
+if [[ -n "$VIVADO_HOST_PATH" ]] && [[ -d "$VIVADO_HOST_PATH" ]]; then
+  COMMON_DOCKER_ARGS+=( -v "$VIVADO_HOST_PATH:$VIVADO_CONTAINER_PATH" )
+  COMMON_DOCKER_ARGS+=( -e VIVADO_PATH="$VIVADO_CONTAINER_PATH/bin/vivado" )
+else
+  echo "Vivado host path '$VIVADO_HOST_PATH' was not found; continuing without a Vivado mount." >&2
+fi
+
 if [[ $# -gt 0 ]]; then
   docker run "${COMMON_DOCKER_ARGS[@]}" \
     vlsi-toolchain \

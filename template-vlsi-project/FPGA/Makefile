@@ -1,5 +1,5 @@
 # path configuration
-vivado_path ?= /tools/xilinx/vivado/2025.2/bin/vivado
+vivado_path ?= $(if $(VIVADO_PATH),$(VIVADO_PATH),/tools/xilinx/vivado/2025.2/bin/vivado)
 repo_branch ?= main
 tcl_build := scripts/vivado_build.tcl
 tcl_export := scripts/vivado_export.tcl
