@@ -17,6 +17,8 @@ COMMON_DOCKER_ARGS=(
   -v "$REPO_ROOT/README.md":/home/ubuntu/workspace/README.md
   -v "$REPO_ROOT/scripts":/home/ubuntu/workspace/scripts
   -v "$REPO_ROOT/template-vlsi-project":/home/ubuntu/workspace/template-vlsi-project
+  -v "$HOME/.gitconfig":/home/ubuntu/.gitconfig:ro
+  -v "$HOME/.ssh":/home/ubuntu/.ssh:ro
   --hostname vlsi-dev
   -w /home/ubuntu/workspace
   --entrypoint /bin/bash

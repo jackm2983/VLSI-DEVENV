@@ -23,7 +23,9 @@ This repository combines a reusable Docker-based VLSI toolchain with a starter p
 sudo apt update && sudo apt full-upgrade -y && sudo apt install -y build-essential git curl wget unzip zip tar gdb htop net-tools man-db lsb-release software-properties-common python3 python3-pip python3-venv cmake valgrind openssh-client nodejs npm default-jdk golang tmux neofetch tree nano vim lsof
 ```
 
-3. Build and launch the container from the repository root or from the docker/ directory:
+3. Before launching the container, make sure Git and SSH are configured in WSL so the container can use your WSL-side Git setup. This helps the project-level and FPGA Makefile Git actions work inside the container.
+
+4. Build and launch the container from the repository root or from the docker/ directory:
 
 ```bash
 cd ~/VLSI-DEVENV/docker
@@ -31,34 +33,30 @@ cd ~/VLSI-DEVENV/docker
 ./run.sh
 ```
 
-4. Inside the container, work from /home/ubuntu/workspace. The template project is available there as /home/ubuntu/workspace/template-vlsi-project.
+5. Inside the container, work from /home/ubuntu/workspace. The template project is available there as /home/ubuntu/workspace/template-vlsi-project.
 
-5. If you want to create a new project from the template, use the top-level Makefile:
+6. If you want to create a new project from the template, use the top-level Makefile:
 
 ```bash
-cd ~/VLSI-DEVENV
+cd /home/ubuntu/workspace
 make newproj PROJECT=myproject
 ```
 
-6. To rename an existing project directory, use:
+7. To rename an existing project directory, use:
 
 ```bash
-cd ~/VLSI-DEVENV
+cd /home/ubuntu/workspace
 make rename SRC=myproject DST=myproject_v2
 ```
 
-## Repository layout
+8. Initialize Git version control for your new project:
 
-- docker/ - Docker build/run scripts and addon files
-- template-vlsi-project/ASIC/ - ASIC RTL, simulation, synthesis, and script placeholders
-- template-vlsi-project/FPGA/ - FPGA RTL, scripts, and simulation placeholders
-- template-vlsi-project/MagicAndSpice/ - Magic/Xschem configuration files
-
-## How the workflow works
-
-- The Docker container mounts the repository root into /home/ubuntu/workspace.
-- The template project is available at /home/ubuntu/workspace/template-vlsi-project.
-- You can copy that directory to a new project folder and keep each project under version control.
+```bash
+cd /home/ubuntu/workspace/myproject
+git init
+git add .
+git commit -m "Initial commit"
+```
 
 ## Notes
 
