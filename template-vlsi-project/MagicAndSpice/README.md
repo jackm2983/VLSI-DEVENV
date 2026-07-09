@@ -11,9 +11,9 @@ This folder holds the schematic, layout, and LVS starter files used for the Magi
 
 ## Common workflow
 
-1. Open the schematic in Xschem.
-2. Use the netlist command to export the schematic netlist.
-3. Open the corresponding layout in Magic and export the layout netlist.
+1. Create the schematic in Xschem.
+2. Create the corresponding layout in Magic.
+3. Use the netlist command to export the schematic and magic netlists.
 4. Run LVS to compare the two netlists.
 
 ## Helpful Magic commands
