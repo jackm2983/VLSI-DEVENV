@@ -18,6 +18,7 @@ make prep           # Prepare for push: move Vivado project files into git track
 git add .
 git commit -m "your message"
 git push
+make clean          # Delete all verilator and vivado files leaving only rtl.
 ```
 
 ## Notes

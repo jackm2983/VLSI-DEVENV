@@ -34,7 +34,7 @@ if {[llength $rtl_files] > 0} {
     add_files -norecurse $rtl_files
 }
 
-set sim_files [glob -nocomplain -directory ./sim/tb_design *.v *.sv]
+set sim_files [glob -nocomplain ./sim/*/*.v ./sim/*/*.sv]
 if {[llength $sim_files] > 0} {
     add_files -fileset sim_1 -norecurse $sim_files
 }

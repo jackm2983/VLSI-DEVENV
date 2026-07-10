@@ -9,31 +9,78 @@ ifeq ($(wildcard $(vivado_path)),)
   $(warning Vivado was not found at $(vivado_path); FPGA targets will be skipped until it is installed)
 endif
 
-.PHONY: lint sim isim prep vivado-gui vivado-bitgen vivado-clean
+# sim source discovery, mirrors ASIC/Makefile
+RTL_SRCS := $(shell find rtl -name '*.sv' -or -name '*.v')
+INCLUDE_DIRS := $(sort $(dir $(shell find . -name '*.svh')))
+RTL_DIRS := $(sort $(dir $(RTL_SRCS)))
+LINT_INCLUDES := $(foreach dir, $(INCLUDE_DIRS) $(RTL_DIRS), -I$(realpath $(dir)))
+
+SIM_DIR = ./sim
+SIM_TESTS := $(sort $(patsubst $(SIM_DIR)/%/,%,$(dir $(wildcard $(SIM_DIR)/*/*.sv))))
+SIMS := $(SIM_TESTS)
+
+LINTER := verilator
+SIMULATOR := verilator
+SIMULATOR_ARGS := --binary --timing --trace --trace-structs \
+	--assert --timescale 1ns --quiet --Mdir verilator_lib
+SIMULATOR_BINARY := ./verilator_lib/V*
+SIMULATOR_SRCS := *.sv
+ifdef ICARUS
+SIMULATOR := iverilog
+SIMULATOR_ARGS := -g2012
+SIMULATOR_BINARY := a.out
+SIMULATOR_SRCS := $(foreach src, $(RTL_SRCS), $(realpath $(src))) *.sv
+endif
+
+LINT_OPTS += --lint-only --timing $(LINT_INCLUDES)
+
+GREEN = `tput setaf 2`
+RED = `tput setaf 1`
+BOLD = `tput bold`
+RESET = `tput sgr0`
+
+.PHONY: lint sim isim prep vivado-gui vivado-bitgen vivado-clean FORCE
 
 # legacy simulator targets
 lint:
 	verilator --lint-only --timing -I"rtl" rtl/*.sv
 
-sim:
-	@if [ -d "sim" ] && find sim -name '*.sv' -o -name '*.v' | grep -q .; then \
-		verilator --timing --trace --binary sim/**/*.sv -I"rtl" 2>/dev/null || verilator --timing --trace --binary $(shell find sim -name '*.sv' -o -name '*.v') -I"rtl"; \
-		./obj_dir/V*; \
-	else \
-		echo "No FPGA simulation sources found under sim/"; \
-	fi
+## Verilator Simulation ###
+sim: export CCACHE_DISABLE=1
+sim: $(SIMS)
 
+sim/%: FORCE
+	@$(MAKE) -s $(subst /,, $(basename $*))
+
+## Icarus Simulation ###
 isim:
-	@if [ -d "sim" ] && find sim -name '*.sv' -o -name '*.v' | grep -q .; then \
-		iverilog -g2012 rtl/*.sv $(shell find sim -name '*.sv' -o -name '*.v'); \
-		./a.out; \
-	else \
-		echo "No FPGA simulation sources found under sim/"; \
-	fi
+	@ICARUS=1 $(MAKE) sim
+
+isim/%: FORCE
+	@$(MAKE) -s ICARUS=1 sim/$*
+
+.PHONY: $(SIMS)
+$(SIMS):
+	@printf "\n$(GREEN)$(BOLD) ----- Running Test: $@ ----- $(RESET)\n"
+	@printf "\n$(BOLD) Building with $(SIMULATOR)... $(RESET)\n"
+	@cd $(SIM_DIR)/$@;\
+		$(SIMULATOR) $(SIMULATOR_ARGS) $(SIMULATOR_SRCS) $(LINT_INCLUDES) > build.log
+	@printf "\n$(BOLD) Running... $(RESET)\n"
+	@if cd $(SIM_DIR)/$@;\
+		./$(SIMULATOR_BINARY) > results.log \
+		&& !( cat results.log | grep -qi error ) \
+		then \
+			printf "$(GREEN)PASSED $@$(RESET)\n"; \
+		else \
+			printf "$(RED)FAILED $@$(RESET)\n"; \
+			cat results.log; \
+		fi;
+
+FORCE: ;
 
 # workspace environment targets
 prep:
-	@mkdir -p rtl ip sim/tb_design constraints
+	@mkdir -p rtl ip sim constraints
 	@if [ -x "$(vivado_path)" ]; then \
 		if [ -d "vivado_out" ]; then \
 			$(vivado_path) -mode batch -source $(tcl_export); \
@@ -63,5 +110,9 @@ vivado-bitgen:
 		false; \
 	fi
 
-vivado-clean:
-	rm -rf vivado_out build_output vivado*.log vivado*.jou .Xil/ obj_dir/ a.out
+clean:
+	rm -rf vivado_out build_output vivado*.log vivado*.jou .Xil/ obj_dir/ a.outexi
+	@find sim -iname "*.vcd"  -exec rm -v {} \;
+	@find sim -iname "a.out"  -exec rm -v {} \;
+	@find sim -iname "*.log"  -exec rm -v {} \;
+	@find sim -iname "obj_dir" -exec rm -rv {} \;

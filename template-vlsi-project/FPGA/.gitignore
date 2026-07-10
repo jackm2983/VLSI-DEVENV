@@ -5,6 +5,8 @@ a.out
 vivado*.log
 vivado*.jou
 .Xil/
+*.vcd
+verilator_lib/
 
 # enforce tracking parameters for custom ip configurations
 !ip/

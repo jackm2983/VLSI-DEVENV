@@ -79,10 +79,23 @@ foreach f $bd_files {
     puts "exported block design $bd_name -> ip/$bd_name.tcl"
 }
 
-# 4. sim sources
-set sim_files [get_files -filter {FILE_TYPE == Verilog || FILE_TYPE == SystemVerilog} -of_objects [get_filesets sim_1]]
-foreach f $sim_files {
-    export_local_file $f $sim_dir $project_dir
+# 4. sim sources, normalized via python
+set sim_src_files [get_files -filter {FILE_TYPE == Verilog || FILE_TYPE == SystemVerilog} -of_objects [get_filesets sim_1]]
+set local_sim_files {}
+foreach f $sim_src_files {
+    set norm_path [file normalize $f]
+    if {[string first [file normalize $project_dir] $norm_path] == 0} {
+        lappend local_sim_files $norm_path
+    }
+}
+if {[llength $local_sim_files] > 0} {
+    set py_script [file join $current_dir normalize_tb.py]
+    set cmd [linsert $local_sim_files 0 exec python3 $py_script $sim_dir]
+    if {[catch {eval $cmd} result]} {
+        puts $result
+    } else {
+        puts $result
+    }
 }
 
 # 5. constraints
