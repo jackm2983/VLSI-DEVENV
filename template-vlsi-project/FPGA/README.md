@@ -14,7 +14,7 @@ git pull
 make sim            # Run simulation checks with Verilator when available.
 make vivado-gui     # Open the Vivado project GUI.
 make vivado-bitgen  # Build the bitstream.
-make prep           # Prepare for push: clean and export Vivado project.
+make prep           # Prepare for push: move Vivado project files into git tracked folders.
 git add .
 git commit -m "your message"
 git push

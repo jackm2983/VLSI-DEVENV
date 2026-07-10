@@ -1,31 +1,82 @@
 # scripts/vivado_export.tcl
+# inverse of vivado_build.tcl
+# pulls any file vivado is holding locally inside vivado_out back into
+# rtl/ ip/ sim/tb_design/ constraints/ so the next build picks it up
+# from the tracked folders instead of the project
+
 set current_dir [file normalize [file dirname [info script]]]
 set fpga_root [file normalize [file join $current_dir ..]]
 set project_root [file normalize [file join $current_dir .. ..]]
 set project_name [file tail $project_root]
 set project_dir [file join $fpga_root vivado_out]
+set rtl_dir [file join $fpga_root rtl]
 set ip_dir [file join $fpga_root ip]
+set sim_dir [file join $fpga_root sim tb_design]
+set constr_dir [file join $fpga_root constraints]
 
-if {[file exists [file join $project_dir $project_name.xpr]]} {
-    open_project $project_dir/$project_name.xpr
-    file mkdir $ip_dir
-
-    # export block designs to tcl scripts
-    set bd_files [get_files *.bd]
-    foreach bd $bd_files {
-        set bd_name [file rootname [file tail $bd]]
-        open_bd_design $bd
-        write_bd_tcl -force [file join $ip_dir $bd_name.tcl]
-        close_bd_design [get_bd_designs $bd_name]
-    }
-
-    # copy custom ip catalog .xci configurations
-    set xci_files [get_files *.xci]
-    foreach xci $xci_files {
-        if {[string match "*$project_name.srcs*" $xci]} {
-            set xci_name [file tail $xci]
-            file copy -force $xci [file join $ip_dir $xci_name]
-        }
-    }
-    close_project
+set xpr_file [file join $project_dir "$project_name.xpr"]
+if {![file exists $xpr_file]} {
+    puts "no active project to export"
+    exit 0
 }
+
+open_project $xpr_file
+
+file mkdir $rtl_dir
+file mkdir $ip_dir
+file mkdir $sim_dir
+file mkdir $constr_dir
+
+# copies a file out of vivado_out into dest_dir
+# does nothing if the file already lives outside the project
+proc export_local_file {file_path dest_dir project_dir} {
+    set norm_path [file normalize $file_path]
+    set norm_project [file normalize $project_dir]
+    if {[string first $norm_project $norm_path] != 0} {
+        return
+    }
+    set dest [file join $dest_dir [file tail $norm_path]]
+    file copy -force $norm_path $dest
+    puts "recovered [file tail $norm_path] -> $dest"
+}
+
+# 1. design sources, skip generated bd wrapper verilog
+set design_files [get_files -filter {FILE_TYPE == Verilog || FILE_TYPE == SystemVerilog} -of_objects [get_filesets sources_1]]
+foreach f $design_files {
+    if {[string match "*srcs/sources_1/bd/*/hdl/*" $f]} {
+        continue
+    }
+    export_local_file $f $rtl_dir $project_dir
+}
+
+# 2. standalone ip
+set xci_files [get_files -filter {FILE_TYPE == "IP"} -of_objects [get_filesets sources_1]]
+foreach f $xci_files {
+    export_local_file $f $ip_dir $project_dir
+}
+
+# 3. block designs
+# the .bd itself is never tracked, only the tcl that recreates it
+# always re-export so gui edits to an existing bd are captured
+set bd_files [get_files -filter {FILE_TYPE == "Block Designs"} -of_objects [get_filesets sources_1]]
+foreach f $bd_files {
+    set bd_name [file rootname [file tail $f]]
+    open_bd_design $f
+    write_bd_tcl -force [file join $ip_dir "$bd_name.tcl"]
+    puts "exported block design $bd_name -> ip/$bd_name.tcl"
+}
+
+# 4. sim sources
+set sim_files [get_files -filter {FILE_TYPE == Verilog || FILE_TYPE == SystemVerilog} -of_objects [get_filesets sim_1]]
+foreach f $sim_files {
+    export_local_file $f $sim_dir $project_dir
+}
+
+# 5. constraints
+set constr_files [get_files -filter {FILE_TYPE == "XDC"} -of_objects [get_filesets constrs_1]]
+foreach f $constr_files {
+    export_local_file $f $constr_dir $project_dir
+}
+
+close_project
+puts "prep export complete"

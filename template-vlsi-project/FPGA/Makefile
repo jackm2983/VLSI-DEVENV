@@ -32,9 +32,14 @@ isim:
 	fi
 
 # workspace environment targets
-prep: vivado-clean
+prep:
+	@mkdir -p rtl ip sim/tb_design constraints
 	@if [ -x "$(vivado_path)" ]; then \
-		$(vivado_path) -mode batch -source $(tcl_export) || echo "no active project to export"; \
+		if [ -d "vivado_out" ]; then \
+			$(vivado_path) -mode batch -source $(tcl_export); \
+		else \
+			echo "no vivado project found, nothing to prep"; \
+		fi; \
 	else \
 		echo "Vivado not found at $(vivado_path); continuing"; \
 	fi

@@ -39,9 +39,15 @@ if {[llength $sim_files] > 0} {
     add_files -fileset sim_1 -norecurse $sim_files
 }
 
+# 4. reference constraint files in-place
+set constr_files [glob -nocomplain -directory ./constraints *.xdc]
+if {[llength $constr_files] > 0} {
+    add_files -fileset constrs_1 -norecurse $constr_files
+}
+
 update_compile_order -fileset sources_1
 
-# execution execution modes
+# execution modes
 if {[lindex $argv 0] == "gui"} {
     start_gui
 } else {

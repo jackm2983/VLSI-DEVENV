@@ -28,12 +28,18 @@ VIVADO_HOST_PATH="${VIVADO_HOST_PATH:-}"
 VIVADO_CONTAINER_PATH="/tools/xilinx/vivado/2024.2"
 
 if [[ -z "$VIVADO_HOST_PATH" ]]; then
-  for candidate in "/mnt/c/Xilinx/Vivado/2024.2" "/tools/xilinx/vivado/2024.2"; do
-    if [[ -d "$candidate" ]]; then
-      VIVADO_HOST_PATH="$candidate"
-      break
-    fi
-  done
+  for candidate in \
+  "/mnt/c/Xilinx/Vivado/2024.2" \
+  "/opt/Xilinx/Vivado/2024.2" \
+  "/tools/xilinx/vivado/2024.2" \
+  "/tools/Xilinx/Vivado/2024.2"
+  do 
+  
+  if [[ -x "$candidate/bin/unwrapped/lnx64.o/vivado" ]]; then
+        VIVADO_HOST_PATH="$candidate"
+        break
+      fi
+    done
 fi
 
 if [[ -n "$VIVADO_HOST_PATH" ]]; then
