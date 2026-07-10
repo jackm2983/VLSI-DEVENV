@@ -48,6 +48,8 @@ prep:
 vivado-gui:
 	@if [ -x "$(vivado_path)" ]; then \
 		$(vivado_path) -mode tcl -source $(tcl_build) -tclargs gui; \
+		echo "vivado closed, running prep export"; \
+		$(MAKE) prep; \
 	else \
 		echo "Vivado not found at $(vivado_path)"; \
 		false; \

@@ -3,6 +3,7 @@
 # pulls any file vivado is holding locally inside vivado_out back into
 # rtl/ ip/ sim/tb_design/ constraints/ so the next build picks it up
 # from the tracked folders instead of the project
+#
 
 set current_dir [file normalize [file dirname [info script]]]
 set fpga_root [file normalize [file join $current_dir ..]]
@@ -14,13 +15,16 @@ set ip_dir [file join $fpga_root ip]
 set sim_dir [file join $fpga_root sim tb_design]
 set constr_dir [file join $fpga_root constraints]
 
-set xpr_file [file join $project_dir "$project_name.xpr"]
-if {![file exists $xpr_file]} {
-    puts "no active project to export"
-    exit 0
-}
+set already_open [expr {[llength [get_projects -quiet]] > 0}]
 
-open_project $xpr_file
+if {!$already_open} {
+    set xpr_file [file join $project_dir "$project_name.xpr"]
+    if {![file exists $xpr_file]} {
+        puts "no active project to export"
+        exit 0
+    }
+    open_project $xpr_file
+}
 
 file mkdir $rtl_dir
 file mkdir $ip_dir
@@ -29,6 +33,7 @@ file mkdir $constr_dir
 
 # copies a file out of vivado_out into dest_dir
 # does nothing if the file already lives outside the project
+# warns instead of overwriting if the tracked copy looks newer
 proc export_local_file {file_path dest_dir project_dir} {
     set norm_path [file normalize $file_path]
     set norm_project [file normalize $project_dir]
@@ -40,7 +45,8 @@ proc export_local_file {file_path dest_dir project_dir} {
         set old_mtime [file mtime $dest]
         set new_mtime [file mtime $norm_path]
         if {$old_mtime > $new_mtime} {
-            puts "warning: $dest is newer than the project copy, check before overwriting"
+            puts "warning: $dest is newer than the project copy, skipping overwrite, check manually"
+            return
         }
     }
     file copy -force $norm_path $dest
@@ -85,5 +91,7 @@ foreach f $constr_files {
     export_local_file $f $constr_dir $project_dir
 }
 
-close_project
+if {!$already_open} {
+    close_project
+}
 puts "prep export complete"
