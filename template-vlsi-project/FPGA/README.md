@@ -24,6 +24,7 @@ make clean          # Delete all verilator and vivado files leaving only rtl.
 ## Notes
 
 - The FPGA flow expects files in rtl/, sim/, ip/, and scripts/.
-- Use `make prep` to clean and export the Vivado project before committing and pushing.
+- Use `make prep` to clean and export the Vivado project before committing and pushing. It also automatically runs when you close Vivado.
 - If Vivado is not installed, the simulation targets are still usable, but the Vivado-specific targets will fail clearly until the toolchain is available.
+- `make prep` will not delete files from version tracked folders automatically when they are deleted in Vivado. You will have to delete stale files by hand.
 
