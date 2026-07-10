@@ -9,7 +9,7 @@ ifeq ($(wildcard $(vivado_path)),)
   $(warning Vivado was not found at $(vivado_path); FPGA targets will be skipped until it is installed)
 endif
 
-.phony: lint sim isim prep vivado-gui vivado-bitgen vivado-clean
+.PHONY: lint sim isim prep vivado-gui vivado-bitgen vivado-clean
 
 # legacy simulator targets
 lint:
