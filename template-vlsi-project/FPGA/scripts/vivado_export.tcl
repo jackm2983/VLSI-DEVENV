@@ -36,6 +36,13 @@ proc export_local_file {file_path dest_dir project_dir} {
         return
     }
     set dest [file join $dest_dir [file tail $norm_path]]
+    if {[file exists $dest]} {
+        set old_mtime [file mtime $dest]
+        set new_mtime [file mtime $norm_path]
+        if {$old_mtime > $new_mtime} {
+            puts "warning: $dest is newer than the project copy, check before overwriting"
+        }
+    }
     file copy -force $norm_path $dest
     puts "recovered [file tail $norm_path] -> $dest"
 }
