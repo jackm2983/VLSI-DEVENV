@@ -39,9 +39,9 @@ cd ~/VLSI-DEVENV/docker
 ./run.sh
 ```
 
-6. Inside the container, work from /home/ubuntu/workspace. The template project is available there as /home/ubuntu/workspace/template-vlsi-project.
+6. Inside the container, work from /home/ubuntu/workspace. The full repository is mounted there, so the template and existing project folders are available at their repository-relative paths.
 
-7. If you want to create a new project from the template, use the top-level Makefile:
+7. If you want to create a new project from the template, use the top-level Makefile. New projects are created in the mounted repository and persist on the host:
 
 ```bash
 cd /home/ubuntu/workspace

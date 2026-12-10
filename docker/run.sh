@@ -13,10 +13,7 @@ COMMON_DOCKER_ARGS=(
   -e DISPLAY="${DISPLAY:-}"
   -e HOME=/home/ubuntu
   -v /tmp/.X11-unix:/tmp/.X11-unix
-  -v "$REPO_ROOT/Makefile":/home/ubuntu/workspace/Makefile
-  -v "$REPO_ROOT/README.md":/home/ubuntu/workspace/README.md
-  -v "$REPO_ROOT/scripts":/home/ubuntu/workspace/scripts
-  -v "$REPO_ROOT/template-vlsi-project":/home/ubuntu/workspace/template-vlsi-project
+  -v "$REPO_ROOT":/home/ubuntu/workspace
   -v "$HOME/.gitconfig":/home/ubuntu/.gitconfig:ro
   -v "$HOME/.ssh":/home/ubuntu/.ssh:ro
   --hostname vlsi-dev

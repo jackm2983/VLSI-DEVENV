@@ -1,2 +1,8 @@
 .vscode
 *Zone.Identifier
+
+# Ignore project directories created at the repository root.
+/*
+!/docker/
+!/scripts/
+!/template-vlsi-project/

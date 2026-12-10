@@ -10,9 +10,9 @@ This folder builds the VLSI toolchain image and starts a container that can acce
 
 ## How it works
 
-- The repository root is mounted into the container at /home/ubuntu/workspace.
-- The template project is therefore available inside the container at /home/ubuntu/workspace/template-vlsi-project.
-- The ASIC, FPGA, and Magic/Xschem folders inside that template can be edited from the host or inside the container.
+- The entire repository root is mounted into the container at /home/ubuntu/workspace.
+- The template is available at /home/ubuntu/workspace/template-vlsi-project, and other project folders in the repository are available at the same relative path inside the container.
+- Changes made in the mounted workspace, including projects created with `make newproj`, are saved in the host repository and visible in VS Code.
 
 ## Typical usage
 
@@ -31,7 +31,7 @@ export VIVADO_HOST_PATH=/mnt/c/Xilinx/Vivado/2024.2
 
 This makes the Vivado binary available to the FPGA Makefile inside the container without any extra manual mounting steps.
 
-This opens an interactive shell inside the container. The repository root is mounted into /home/ubuntu/workspace, so the template project is available at /home/ubuntu/workspace/template-vlsi-project.
+This opens an interactive shell inside the container. The entire repository root is mounted into /home/ubuntu/workspace, so existing and newly created project folders are available there.
 
 From inside that shell, you can create or rename a project with the top-level Makefile:
 
@@ -41,4 +41,4 @@ make newproj PROJECT=myproject
 make rename SRC=myproject DST=myproject_v2
 ```
 
-Those commands run inside the container so the project scaffolding is created or renamed in the mounted workspace.
+Those commands run inside the container so the project scaffolding is created or renamed in the mounted workspace and persists after the container closes.
