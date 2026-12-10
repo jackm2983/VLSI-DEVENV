@@ -67,7 +67,21 @@ TEST_RESET := $(shell tput sgr0)
 
 .PHONY: showchip
 showchip:
-	$(shell which klayout) runs/recent/57-klayout-streamout/TOP_wrapper.klayout.gds
+	@gds_dir=runs/recent/57-klayout-streamout; \
+	if [ ! -d "$$gds_dir" ]; then \
+		echo "No KLayout output directory at $$gds_dir; run the OpenLane flow first."; \
+		exit 1; \
+	fi; \
+	gds=$$(find "$$gds_dir" -maxdepth 1 -type f -name '*.klayout.gds' -print -quit); \
+	if [ -z "$$gds" ]; then \
+		echo "No KLayout GDS found in $$gds_dir."; \
+		exit 1; \
+	fi; \
+	if ! command -v klayout >/dev/null 2>&1; then \
+		echo "klayout was not found in PATH."; \
+		exit 1; \
+	fi; \
+	klayout "$$gds"
 
 .PHONY: rars
 rars:
