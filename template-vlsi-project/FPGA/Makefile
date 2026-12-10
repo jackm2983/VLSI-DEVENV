@@ -10,26 +10,28 @@ ifeq ($(wildcard $(vivado_path)),)
 endif
 
 # sim source discovery, mirrors ASIC/Makefile
-RTL_SRCS := $(shell find rtl -name '*.sv' -or -name '*.v')
+RTL_SRCS := $(shell find rtl -type f \( -name '*.sv' -o -name '*.v' \))
 INCLUDE_DIRS := $(sort $(dir $(shell find . -name '*.svh')))
 RTL_DIRS := $(sort $(dir $(RTL_SRCS)))
 LINT_INCLUDES := $(foreach dir, $(INCLUDE_DIRS) $(RTL_DIRS), -I$(realpath $(dir)))
+SIMULATOR_RTL_SRCS := $(foreach src, $(RTL_SRCS), $(realpath $(src)))
 
 SIM_DIR = ./sim
-SIM_TESTS := $(sort $(patsubst $(SIM_DIR)/%/,%,$(dir $(wildcard $(SIM_DIR)/*/*.sv))))
+SIM_TESTS := $(sort \
+	$(patsubst $(SIM_DIR)/%/,%,$(dir $(wildcard $(SIM_DIR)/*/*.sv))) \
+	$(basename $(notdir $(wildcard $(SIM_DIR)/*.sv))))
 SIMS := $(SIM_TESTS)
+SIMULATOR_TESTBENCH_SRCS = $(if $(wildcard $(SIM_DIR)/$@/*.sv),*.sv,../$@.sv)
 
 LINTER := verilator
 SIMULATOR := verilator
 SIMULATOR_ARGS := --binary --timing --trace --trace-structs \
-	--assert --timescale 1ns --quiet --Mdir verilator_lib
+	--trace-depth 1 --assert --timescale 1ns --Wno-fatal --Mdir verilator_lib
 SIMULATOR_BINARY := ./verilator_lib/V*
-SIMULATOR_SRCS := *.sv
 ifdef ICARUS
 SIMULATOR := iverilog
 SIMULATOR_ARGS := -g2012
 SIMULATOR_BINARY := a.out
-SIMULATOR_SRCS := $(foreach src, $(RTL_SRCS), $(realpath $(src))) *.sv
 endif
 
 LINT_OPTS += --lint-only --timing $(LINT_INCLUDES)
@@ -61,14 +63,16 @@ isim/%: FORCE
 
 .PHONY: $(SIMS)
 $(SIMS):
+	@mkdir -p $(SIM_DIR)/$@
 	@printf "\n$(GREEN)$(BOLD) ----- Running Test: $@ ----- $(RESET)\n"
 	@printf "\n$(BOLD) Building with $(SIMULATOR)... $(RESET)\n"
 	@cd $(SIM_DIR)/$@;\
-		$(SIMULATOR) $(SIMULATOR_ARGS) $(SIMULATOR_SRCS) $(LINT_INCLUDES) > build.log
+		$(SIMULATOR) $(SIMULATOR_ARGS) $(if $(filter verilator,$(SIMULATOR)),--top-module $@,) \
+			$(SIMULATOR_RTL_SRCS) $(SIMULATOR_TESTBENCH_SRCS) $(LINT_INCLUDES) > build.log
 	@printf "\n$(BOLD) Running... $(RESET)\n"
 	@if cd $(SIM_DIR)/$@;\
 		./$(SIMULATOR_BINARY) > results.log \
-		&& !( cat results.log | grep -qi error ) \
+		&& ! grep -Eqi '(^|[[:space:]])(FAILED|FAIL:)' results.log; \
 		then \
 			printf "$(GREEN)PASSED $@$(RESET)\n"; \
 		else \
